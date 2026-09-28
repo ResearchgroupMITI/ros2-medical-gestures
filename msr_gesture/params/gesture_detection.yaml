@@ -1,0 +1,13 @@
+/**:
+  ros__parameters:
+    topic_image: "/camera/camera/color/image_raw"
+    publish_gesture_image: true
+    hand_poses_topic: "/human_pose_detection"
+    model_history_length: 16
+    detector_backend: "yolo"
+    yolo_model_path: "/models/hand_landmark_detector/no_flip_color_med_hsv.onnx.pt"
+    mediapipe_min_detection_confidence: 0.4
+    mediapipe_min_tracking_confidence: 0.1
+    yolo_conf_threshold: 0.2
+    yolo_iou_threshold: 0.4
+

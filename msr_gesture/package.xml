@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>msr_gesture</name>
+  <version>2023.31.0</version>
+  <description>TODO: Package description</description>
+  <maintainer email="user@todo.todo">user</maintainer>
+  <license>TODO: License declaration</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <depend>python3-opencv</depend>
+<exec_depend>python3-mediapipe-pip</exec_depend>
+<exec_depend>python3-tensorflow-pip</exec_depend>
+
+  <depend>cv_bridge</depend>
+  <depend>msr_gesture_msgs</depend>
+  <depend>python3-numpy</depend>
+  <depend>python3-scipy</depend>
+  <depend>rclpy</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>tf2_ros</depend>
+
+  <!--Don't want to make the whole package mediapipe dependent yet-->
+<exec_depend>python3-pandas</exec_depend>
+<exec_depend>python3-matplotlib</exec_depend>
+<exec_depend>python3-mediapipe-pip</exec_depend>
+<exec_depend>python3-tensorflow-pip</exec_depend>
+
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

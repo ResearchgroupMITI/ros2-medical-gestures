@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+title: "Real-Time Gesture Recognition for Medical Human-Robot Interaction"
+authors:
+  - family-names: "Stabenow"
+    given-names: "Sonja"
+  - family-names: "Bernhard"
+    given-names: "Lukas"
+  - family-names: "Bengler"
+    given-names: "Klaus"
+  - family-names: "Wilhelm"
+    given-names: "Dirk"
+date-released: 2026
+doi: # not available yet
+message: "If you use this software in your research, please cite it using these metadata."
+url: "https://github.com/your-username/your-repository-name"
+license: Apache-2.0

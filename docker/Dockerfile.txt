@@ -1,0 +1,115 @@
+FROM ros:humble
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    nano \
+    python3-pip \
+    ros-${ROS_DISTRO}-image-tools \
+    ros-${ROS_DISTRO}-rmw-cyclonedds-cpp \
+    ros-${ROS_DISTRO}-rviz2 && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+ENV RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+ENV ROBOT_WS=/robot_ws
+ENV NVIDIA_VISIBLE_DEVICES=all
+ENV NVIDIA_DRIVER_CAPABILITIES=all
+
+# Fix Rviz black screen issue ROS-2372 https://github.com/ros2/rviz/issues/948
+RUN apt update && \
+    apt install -y software-properties-common && \
+    add-apt-repository ppa:kisak/kisak-mesa && \
+    apt install -y mesa-utils && \
+    apt upgrade -y &&\
+    apt clean && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN sudo apt-get update && sudo apt-get install -y \
+    ffmpeg libgl1 libglib2.0-0 libsm6 libxrender1 libxext6 && \
+    sudo apt-get clean && \
+    sudo rm -rf /var/lib/apt/lists/*
+
+# 1. Upgrade core tools
+RUN pip3 install --upgrade pip setuptools wheel
+
+# Ensure numpy<2 is installed before TensorFlow / MediaPipe to avoid ABI issues
+# Ensure pip is new, pin setuptools to <80 for colcon, and pin numpy to TF-compatible version
+
+
+RUN apt-get update && apt-get install -y \
+    ros-${ROS_DISTRO}-v4l2-camera \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip3 install --no-cache-dir "numpy==1.24.3" "protobuf<=3.20.3"
+
+# 3. Install everything else in a single layer to let the resolver work
+RUN pip3 install --no-cache-dir \
+    "tensorflow==2.12.1" \
+    "mediapipe==0.10.11" \
+    "opencv-python-headless" \
+    "scikit-learn" \
+    "seaborn" \
+    "matplotlib>=3.5" \
+    "pandas>=2.0.0" \
+    "onnx" \
+    "onnxruntime"
+
+
+# install OpenCV dependecies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg libsm6 libxext6 ros-${ROS_DISTRO}-cv-bridge && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+
+COPY ./msr_gesture $ROBOT_WS/src/msr_gesture
+COPY ./msr_gesture_msgs $ROBOT_WS/src/msr_gesture_msgs
+
+
+# To avoid relative import
+RUN git clone https://github.com/Kazuhito00/hand-gesture-recognition-using-mediapipe.git /gesture_source_repo && \
+    rm gesture_source_repo/model/__init__.py && \
+    echo "from . import keypoint_classifier" > gesture_source_repo/model/keypoint_classifier/__init__.py && \
+    echo "from . import point_history_classifier" > gesture_source_repo/model/point_history_classifier/__init__.py && \
+    rm gesture_source_repo/utils/__init__.py && \
+    echo "from . import cvfpscalc" > gesture_source_repo/utils/__init__.py
+
+
+COPY ../modules/setup.py gesture_source_repo/
+RUN cd gesture_source_repo/ && \
+    python3 setup.py install && \
+    cd / && \
+    rm -rf gesture_source_repo
+
+#### Visualisation with foxglove  ####
+RUN apt-get update && apt-get install -y \
+    ros-${ROS_DISTRO}-foxglove-bridge \
+    && rm -rf /var/lib/apt/lists/*
+
+
+# To avoid permission issue
+ARG UNAME=user
+ARG UID=1000
+ARG GID=1000
+RUN groupadd -g $GID -o $UNAME
+RUN useradd -m -u $UID -g $GID -o -s /bin/bash $UNAME
+RUN usermod -aG sudo $UNAME
+RUN echo '%sudo ALL=(ALL) NOPASSWD:ALL' >> /etc/sudoers
+USER $UNAME
+RUN sudo chown -R $UNAME $ROBOT_WS
+
+RUN cd $ROBOT_WS && \
+    . /opt/ros/$ROS_DISTRO/setup.sh && \
+    sudo apt-get update && \
+    rosdep update && rosdep install --from-path . --ignore-src -r -y && \
+    sudo apt-get clean && \
+    sudo rm -rf /var/lib/apt/lists/* && \
+    colcon build --symlink-install
+
+RUN echo '. /opt/ros/$ROS_DISTRO/setup.sh' >> ~/.bashrc && \
+    echo '. $ROBOT_WS/install/setup.bash' >> ~/.bashrc
+
+ENV ENTRYPOINT_PATH=ros_entrypoint.sh
+COPY ./docker/$ENTRYPOINT_PATH /ros_entrypoint.sh
+
+# ENTRYPOINT ["/ros_entrypoint.sh"]
+CMD ["bash"]

@@ -1,0 +1,17 @@
+# GOAL
+# Constants for different modes
+int32 MODE_SINGLE_SHOT = 1
+int32 MODE_WAIT_FOR_TARGET = 2
+int32 MODE_CONTINUOUS_STREAM = 3
+
+int32 mode             # 1, 2, or 3
+string[] target_gestures  # Used in MODE_WAIT_FOR_TARGET (e.g., "OK", "PEACE")
+float32 timeout        # Max time to wait (0.0 for infinite)
+---
+# RESULT
+string final_gesture   # The result when the action finishes
+bool success           # True if the condition was met
+string error_msg       # Debugging info if success is False
+---
+# FEEDBACK
+string[] current_gestures # Real-time detection result

@@ -1,0 +1,29 @@
+version: "3.3"  # <--- MUST be 3.3 for JetPack 4.x compatibility
+
+services:
+  gesture_detection_gpu:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile_jetson.txt
+    image: gesture_detection_gpu:latest
+    container_name: gesture_gpu
+    ipc: host
+    network_mode: host
+    privileged: true
+    tty: true
+    stdin_open: true
+    runtime: nvidia  # <--- Fix indentation: must be on one line
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-42}
+      - QT_X11_NO_MITSHM=1
+      - DISPLAY=${DISPLAY}
+      - CYCLONEDDS_TRACE=network,shm
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - ../msr_gesture:/robot_ws/src/msr_gesture
+      - ../msr_gesture_msgs:/robot_ws/src/msr_gesture_msgs
+      - /dev:/dev
+    command: bash
+

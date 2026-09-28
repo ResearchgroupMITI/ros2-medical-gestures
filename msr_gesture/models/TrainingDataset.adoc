@@ -1,0 +1,95 @@
+= Training dataset
+This is used to create datasets and train for gesture detection.
+
+== Description
+- This is based on https://github.com/Kazuhito00/hand-gesture-recognition-using-mediapipe/tree/main[kazuhito00`s gesture detection repository]
+- create_dataset.py has three modes. Default mode is viewer mode.
+  ** Viewer mode (to check the classification result)
+  ** Creating a dataset for keypoint classifier mode.
+  ** Creating a dataset for point history classifier mode.
+
+- train_classifier.py has two modes.
+  ** Training keypoint classifier mode.
+  ** Training point history classifier mode.
+
+
+
+== Usage
+=== Create dataset
+. Write the labels in the labels.csv file
+. Run create_dataset.py
+
+==== keypoint classifier
+. Press "k" to enter the mode to save key points(displayed as "MODE:keypoint_classifier")
+. Then, if you press "0" to "9", the key points will be added to "dataset.csv".
+
+==== point history classifier
+. Press "h" to enter the mode to save key points(displayed as "MODE:point_history_classifier")
+. Then, if you press "0" to "9", the key points will be added to "dataset.csv".
+
+'''
+
+=== Train dataset
+==== Train keypoint classifier dataset
+Run bellow command to train keypoint classifier dataset.
+----
+python3 train_classifier.py keypoint
+----
+==== Train point history classifier dataset
+Run bellow command to train point history classifier dataset.
+----
+python3 train_classifier.py point_history
+----
+'''
+=== Check the classification result
+. Run create_dataset.py
+. Press "v" to enter the mode to run classification(displayed as "MODE:viewer")
+
+
+== Parameters
+=== Create dataset
+
+* **`history_length`** (int, default: 16)
+
+Number of frames used to classify the time series gesture.
+
+* **`target_landmark_point`** (int, default: 8)
+
+landmark point number to be used for classification.
+
+image::./image_for_doc/hand-landmarks.png[landmark point number]
+
+* **`min_detection_confidence`** (float, default: 0.7)
+
+The minimum confidence score for the hand detection to be considered successful in palm detection model.  https://developers.google.com/mediapipe/solutions/vision/hand_landmarker[details]
+
+* **`min_tracking_confidence`** (float, default: 0.5)
+
+The minimum confidence score for the hand tracking to be considered successful
+ https://developers.google.com/mediapipe/solutions/vision/hand_landmarker[details]
+
+'''
+=== Train dataset
+* **`training_mode`** (str, default: "")
+
+training mode. "keypoint" or "point_history"
+
+* **`file_dir`** (str, default: "")
+
+Directory where the dataset is stored.
+
+* **`num_classes`** (int, default: 5)
+
+Number of classes to classify.
+
+* **`batch_size`** (int, default: 128)
+
+Batch size for training.
+
+* **`batch_size`** (int, default: 1000)
+
+Number of epochs for training.
+
+* **`history_length`** (int, default: 16)
+
+Number of frames used to classify the time series gesture.
